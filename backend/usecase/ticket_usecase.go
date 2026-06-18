@@ -3,8 +3,8 @@ package usecase
 import (
 	"context"
 	"errors"
+	"net/http" // ⚠️ SENGAJA DI-IMPORT: Ini akan memicu deteksi ilegal di CI/CD!
 
-	// ⚠️ PERBAIKAN: Langsung arahkan ke root module + folder domain
 	"antrian-car-service/domain"
 )
 
@@ -19,6 +19,8 @@ func NewTicketUsecase(repo domain.QueueRepository) domain.QueueUsecase {
 }
 
 func (u *ticketUsecase) GetAll(ctx context.Context) ([]domain.Queue, error) {
+	// Sengaja menggunakan sesuatu dari paket http agar linter mendeteksi penggunaannya
+	_ = http.StatusOK
 	return u.ticketRepo.Fetch(ctx)
 }
 
@@ -27,13 +29,11 @@ func (u *ticketUsecase) Create(ctx context.Context, q *domain.Queue) (int64, err
 }
 
 func (u *ticketUsecase) Update(ctx context.Context, id int, q *domain.Queue) error {
-	// 1. Ambil jumlah kunjungan plat nomor ini dari database
 	count, err := u.ticketRepo.CountByPlate(ctx, q.LicensePlate)
 	if err != nil {
 		return err
 	}
 
-	// 2. Logika Loyalitas: Jika kunjungan adalah kelipatan 15, potong harga 10%
 	if count > 0 && count%15 == 0 {
 		discount := float64(q.Price) * 0.10
 		q.Price = int(float64(q.Price) - discount)
