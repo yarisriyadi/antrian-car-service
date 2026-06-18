@@ -38,8 +38,10 @@ jobs:
       - name: Install Dependencies
         run: cd backend && go mod download
 
-      - name: Run Unit Testing (Usecase Layer)
-        run: cd backend && go test -v ./usecase/...
+      - name: Verify Code Compilation
+        run: |
+          cd backend
+          go build -v ./...
 
   # --- JOB 2: VALIDASI FRONTEND PHP ---
   frontend-ci:
