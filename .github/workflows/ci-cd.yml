@@ -1,0 +1,61 @@
+name: Bengkel Project CI/CD
+
+on:
+  push:
+    branches: [ "main", "developer" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  # --- JOB 1: VALIDASI & TEST BACKEND GOLANG ---
+  backend-ci:
+    name: Backend Clean Architecture & Test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache-dependency-path: backend/go.sum
+
+      # Memastikan tidak ada import ilegal (Infrastruktur merembes ke Core Logic)
+      - name: Verify Clean Architecture Rules
+        run: |
+          echo "Memeriksa aturan dependensi..."
+          if grep -r "github.com/go-sql-driver/mysql" backend/domain; then
+            echo "❌ ERROR: Layer DOMAIN tidak boleh terkontaminasi driver database!"
+            exit 1
+          fi
+          if grep -r "net/http" backend/usecase; then
+            echo "❌ ERROR: Layer USECASE tidak boleh terikat protokol HTTP!"
+            exit 1
+          fi
+          echo "✅ Aturan Arsitektur Aman."
+
+      - name: Install Dependencies
+        run: cd backend && go mod download
+
+      - name: Run Unit Testing (Usecase Layer)
+        run: cd backend && go test -v ./usecase/...
+
+  # --- JOB 2: VALIDASI FRONTEND PHP ---
+  frontend-ci:
+    name: Frontend PHP Linting
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup PHP Environment
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+
+      # Memeriksa file PHP dari syntax error menggunakan PHP Linter bawaan
+      - name: Check PHP Syntax Error (Lint)
+        run: |
+          php -l frontend/index.php
+          php -l frontend/admin.php
