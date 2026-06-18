@@ -1,11 +1,9 @@
 package usecase
 
 import (
+	"antrian-car-service/domain"
 	"context"
 	"errors"
-	"net/http" // ⚠️ SENGAJA DI-IMPORT: Ini akan memicu deteksi ilegal di CI/CD!
-
-	"antrian-car-service/domain"
 )
 
 type ticketUsecase struct {
@@ -19,8 +17,6 @@ func NewTicketUsecase(repo domain.QueueRepository) domain.QueueUsecase {
 }
 
 func (u *ticketUsecase) GetAll(ctx context.Context) ([]domain.Queue, error) {
-	// Sengaja menggunakan sesuatu dari paket http agar linter mendeteksi penggunaannya
-	_ = http.StatusOK
 	return u.ticketRepo.Fetch(ctx)
 }
 

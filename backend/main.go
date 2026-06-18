@@ -13,10 +13,6 @@ import (
 	_ "github.com/go-sql-driver/mysql"
 )
 
-// =========================================================================
-// 1. DOMAIN LAYER (Definisi Struktur Data & Kontrak Interface)
-// =========================================================================
-
 type Queue struct {
 	ID           int    `json:"id"`
 	CarModel     string `json:"car_model"`
@@ -42,10 +38,6 @@ type QueueUsecase interface {
 	UpdateStatus(ctx context.Context, id int, status string) error
 	Delete(ctx context.Context, id int) error
 }
-
-// =========================================================================
-// 2. REPOSITORY LAYER (Akses Langsung ke Database MySQL)
-// =========================================================================
 
 type mysqlQueueRepository struct {
 	db *sql.DB
@@ -112,10 +104,6 @@ func (m *mysqlQueueRepository) CountByPlate(ctx context.Context, plate string) (
 	return count, nil
 }
 
-// =========================================================================
-// 3. USECASE LAYER (Pusat Logika Bisnis & Aturan Diskon)
-// =========================================================================
-
 type queueUsecase struct {
 	repo QueueRepository
 }
@@ -133,7 +121,6 @@ func (u *queueUsecase) Create(ctx context.Context, q *Queue) (int64, error) {
 }
 
 func (u *queueUsecase) Update(ctx context.Context, id int, q *Queue) error {
-	// Pengecekan Loyalty program dipindahkan ke Core Logic Usecase
 	count, err := u.repo.CountByPlate(ctx, q.LicensePlate)
 	if err != nil {
 		return err
@@ -158,10 +145,6 @@ func (u *queueUsecase) UpdateStatus(ctx context.Context, id int, status string) 
 func (u *queueUsecase) Delete(ctx context.Context, id int) error {
 	return u.repo.Delete(ctx, id)
 }
-
-// =========================================================================
-// 4. DELIVERY LAYER (HTTP Router, Header CORS & Validasi Payload JSON)
-// =========================================================================
 
 type QueueHandler struct {
 	usecase QueueUsecase
@@ -284,10 +267,6 @@ func (h *QueueHandler) QueueDetailHandler(w http.ResponseWriter, r *http.Request
 	}
 }
 
-// =========================================================================
-// 5. MAIN ENGINE (Inisialisasi Database & Dependency Injection)
-// =========================================================================
-
 func main() {
 	dsn := "root:@tcp(127.0.0.1:3306)/db_complain"
 	mysqlDB, err := sql.Open("mysql", dsn)
@@ -301,12 +280,9 @@ func main() {
 	}
 	fmt.Println("✓ Sistem Antrean Bengkel terhubung ke MySQL (Clean Architecture Monolithic)")
 
-	// Proses Jalur Hubungan Antar Komponen (Dependency Injection)
 	repo := NewMysqlQueueRepository(mysqlDB)
 	usecase := NewQueueUsecase(repo)
 	handler := NewQueueHandler(usecase)
-
-	// Routing Endpoint HTTP API menggunakan Handler dari Delivery Layer
 	http.HandleFunc("/api/queues", handler.QueuesHandler)
 	http.HandleFunc("/api/queue", handler.QueueDetailHandler)
 

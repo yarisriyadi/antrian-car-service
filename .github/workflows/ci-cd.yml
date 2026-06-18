@@ -7,7 +7,6 @@ on:
     branches: [ "main" ]
 
 jobs:
-  # --- JOB 1: VALIDASI & TEST BACKEND GOLANG ---
   backend-ci:
     name: Backend Clean Architecture & Test
     runs-on: ubuntu-latest
@@ -21,7 +20,6 @@ jobs:
           go-version: '1.21'
           cache-dependency-path: backend/go.sum
 
-      # Memastikan tidak ada import ilegal (Infrastruktur merembes ke Core Logic)
       - name: Verify Clean Architecture Rules
         run: |
           echo "Memeriksa aturan dependensi..."
@@ -43,7 +41,6 @@ jobs:
           cd backend
           go build -v ./...
 
-  # --- JOB 2: VALIDASI FRONTEND PHP ---
   frontend-ci:
     name: Frontend PHP Linting
     runs-on: ubuntu-latest
@@ -56,7 +53,6 @@ jobs:
         with:
           php-version: '8.1'
 
-      # Memeriksa file PHP dari syntax error menggunakan PHP Linter bawaan
       - name: Check PHP Syntax Error (Lint)
         run: |
           php -l frontend/index.php

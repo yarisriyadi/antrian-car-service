@@ -1,14 +1,14 @@
 package delivery
 
 import (
-	"antrian-car-service/domain" // PERBAIKAN: Hapus kata /backend/
+	"antrian-car-service/domain"
 	"encoding/json"
 	"net/http"
 	"strconv"
 )
 
 type TicketHandler struct {
-	TicketUsecase domain.QueueUsecase // PERBAIKAN: Gunakan QueueUsecase
+	TicketUsecase domain.QueueUsecase
 }
 
 func NewTicketHandler(u domain.QueueUsecase) *TicketHandler {
@@ -38,12 +38,12 @@ func (h *TicketHandler) QueuesHandler(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if tickets == nil {
-			tickets = []domain.Queue{} // PERBAIKAN: Ubah menjadi domain.Queue
+			tickets = []domain.Queue{}
 		}
 		json.NewEncoder(w).Encode(tickets)
 
 	case "POST":
-		var t domain.Queue // PERBAIKAN: Ubah menjadi domain.Queue
+		var t domain.Queue
 		if err := json.NewDecoder(r.Body).Decode(&t); err != nil {
 			http.Error(w, "Format JSON tidak valid", http.StatusBadRequest)
 			return
@@ -90,7 +90,7 @@ func (h *TicketHandler) QueueDetailHandler(w http.ResponseWriter, r *http.Reques
 		if statusBaru, ok := data["status"]; ok {
 			err = h.TicketUsecase.UpdateStatus(ctx, id, statusBaru.(string))
 		} else {
-			var t domain.Queue // PERBAIKAN: Ubah menjadi domain.Queue
+			var t domain.Queue
 			t.CarModel = data["car_model"].(string)
 			t.LicensePlate = data["license_plate"].(string)
 			t.ServiceType = data["service_type"].(string)

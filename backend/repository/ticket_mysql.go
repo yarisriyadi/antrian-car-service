@@ -1,7 +1,7 @@
 package repository
 
 import (
-	"antrian-car-service/domain" // Pastikan import path-nya benar tanpa kata /backend/
+	"antrian-car-service/domain"
 	"context"
 	"database/sql"
 )
@@ -10,12 +10,10 @@ type mysqlTicketRepository struct {
 	Conn *sql.DB
 }
 
-// Gunakan domain.QueueRepository dan bukan TicketRepository
 func NewMysqlTicketRepository(conn *sql.DB) domain.QueueRepository {
 	return &mysqlTicketRepository{Conn: conn}
 }
 
-// Gunakan domain.Queue dan bukan domain.Ticket
 func (m *mysqlTicketRepository) Fetch(ctx context.Context) ([]domain.Queue, error) {
 	query := "SELECT id, facility, license_plate, description, status, price FROM tickets ORDER BY id DESC"
 	rows, err := m.Conn.QueryContext(ctx, query)
@@ -36,7 +34,6 @@ func (m *mysqlTicketRepository) Fetch(ctx context.Context) ([]domain.Queue, erro
 	return res, nil
 }
 
-// Gunakan domain.Queue dan bukan domain.Ticket
 func (m *mysqlTicketRepository) Store(ctx context.Context, t *domain.Queue) (int64, error) {
 	query := "INSERT INTO tickets (facility, license_plate, description, status, price) VALUES (?, ?, ?, 'ANTRI', 0)"
 	res, err := m.Conn.ExecContext(ctx, query, t.CarModel, t.LicensePlate, t.ServiceType)
@@ -46,7 +43,6 @@ func (m *mysqlTicketRepository) Store(ctx context.Context, t *domain.Queue) (int
 	return res.LastInsertId()
 }
 
-// Gunakan domain.Queue dan bukan domain.Ticket
 func (m *mysqlTicketRepository) Update(ctx context.Context, t *domain.Queue) error {
 	query := "UPDATE tickets SET facility = ?, license_plate = ?, description = ?, price = ? WHERE id = ?"
 	_, err := m.Conn.ExecContext(ctx, query, t.CarModel, t.LicensePlate, t.ServiceType, t.Price, t.ID)
